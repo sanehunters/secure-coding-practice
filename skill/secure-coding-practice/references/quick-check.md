@@ -10,7 +10,7 @@ Each item points to the detailed rows in [master-checklist.md](master-checklist.
 - Never mark a task done if QC-01, QC-04, QC-06, QC-07, QC-12 or QC-21 fails: these are the most-exploited classes (CWE Top 25 2025 ranks 1–25).
 - If you changed authentication, crypto, payments, file upload or agent tooling, also open the matching master-checklist category.
 
-## The 25 checks
+## The 27 checks
 
 | # | Check (answer "yes" to pass) | Master IDs |
 |---|---|---|
@@ -39,6 +39,8 @@ Each item points to the detailed rows in [master-checklist.md](master-checklist.
 | QC-23 | For CI/IaC/container changes: least-privilege tokens and IAM, actions and images pinned by SHA/digest, non-root containers, no public buckets or `0.0.0.0/0` admin ports? | SCP-CICD-01, SCP-CICD-03, SCP-CICD-05, SCP-IAC-01, SCP-IAC-04..06 |
 | QC-24 | For LLM/agent features: is model output treated as untrusted before render/exec/tool use, with tools least-privileged and authorized as the end user, no secrets in prompts, and caps on tokens, cost and loops? | SCP-AI-01..05, SCP-AI-10, SCP-AI-12 |
 | QC-25 | Are secure defaults kept (debug off, no default credentials, no test endpoints, no sensitive data in URLs, `Cache-Control: no-store` on sensitive pages), and are there **tests for the security behavior** you added (authz denial, invalid input)? | SCP-CFG-07, SCP-CFG-17, SCP-CFG-18, SCP-DP-08, SCP-DP-10, SCP-AC-26 |
+| QC-26 | Did you avoid copying insecure or deprecated patterns from legacy code/tutorials, and fix (with a test) security bugs in code you touched? | SCP-SUP-13, [legacy-code.md](../domains/legacy-code.md) |
+| QC-27 | Is every new or upgraded dependency real, latest stable, not deprecated, with no known/KEV/MAL vulns (`dep_check.py`), on a supported (non-EOL) runtime? | SCP-SUP-14, SCP-SUP-15, [dependency-freshness.md](../domains/dependency-freshness.md) |
 
 ## How to report
 In the completion message, add one line: `Security quick-check: 25/25 pass` or

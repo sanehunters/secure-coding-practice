@@ -1,5 +1,5 @@
 # TL;DR digest (offline snapshot)
-Generated from https://github.com/sanehunters/secure-coding-practice at local. Full docs live in the repo.
+Generated from https://github.com/sanehunters/secure-coding-practice at 3f99623. Full docs live in the repo.
 
 ## Android (Kotlin/Java) secure coding  (`languages/android.md`)
 - **AND-01** Set `android:exported` explicitly on every component; default `false`. Exported ones need a `signature`-level permission or strict input validation. Register runtime receivers with `RECEIVER_NOT_EXPORTED`. `CWE-926 · MASVS-PLATFORM-1 · MASTG-BEST-0052`
@@ -389,6 +389,24 @@ Map: CWE-78, CWE-94, CWE-829, CWE-250, CWE-522 · ASVS 5.0 V13.2.2, V13.3.1, V15
 - **CRYPTO-15** Use FIPS 140-3 validated modules when compliance requires it, and record every algorithm in a cryptographic inventory (CBOM).
 
 
+## Dependency freshness: current, maintained, unexploited packages  (`domains/dependency-freshness.md`)
+- **DEP-01** Your training data is stale. **Never trust a version number from memory.** Look up the current latest stable version before you write it into a manifest.
+- **DEP-02** Before adding a package, confirm it **exists** and is the **intended** one (exact name, publisher, repo link). AI-hallucinated names get registered by attackers ("slopsquatting"). `CWE-1357`
+- **DEP-03** Run `python3 -I <skill>/scripts/dep_check.py <eco>:<name>@<version>` for each new or upgraded dependency. One call, about 2 s. Exit code 1 means don't ship as is.
+- **DEP-04** Use the **latest stable** release (not alpha/beta/rc). Don't pick an old major version "because the example used it". `CWE-1395`
+- **DEP-05** **Zero known vulnerabilities** for the chosen version (OSV). If every version is affected, choose another package or apply the documented mitigation and leave a `SECURITY TODO`. `CWE-1395 · ASVS 5.0 V15.2.1 · OWASP A03:2025`
+- **DEP-06** Anything in **CISA KEV** (actively exploited) or flagged **MAL-** (malicious) is a hard stop. Upgrade or remove it immediately.
+- **DEP-07** No **deprecated, abandoned, archived or yanked** packages (e.g. npm `request`, `node-uuid`, PyPI `pycrypto`). Use the named successor. `CWE-1104`
+- **DEP-08** Maintained means a release or commit within about 12 months, more than one maintainer for critical deps, and a security policy. Avoid single-function micro-packages; use the standard library.
+- **DEP-09** Runtimes, frameworks and base images must be within vendor support. Check with `dep_check.py --eol <product> <version>` (e.g. `python 3.8` → EOL). `CWE-1329`
+- **DEP-10** Pin exact versions and commit the lockfile. Install with the frozen/locked mode (`npm ci`, `pip install --require-hashes`, `go mod verify`, `cargo --locked`). Pin GitHub Actions and container images by SHA/digest. `ASVS 5.0 V15.2.4`
+- **DEP-11** Install only from the expected registry or scope. Configure scoped registries to prevent dependency confusion. Don't `curl | sh` or install from random Git URLs or tarballs. `ASVS 5.0 V15.2.4`
+- **DEP-12** Disable or allow-list install scripts where the tool supports it (`npm --ignore-scripts`, pnpm `onlyBuiltDependencies`), and review `postinstall` of new deps.
+- **DEP-13** Fewer dependencies is safer. Each new dependency needs a reason a few lines of your own code can't cover.
+- **DEP-14** Upgrade transitive vulnerabilities via overrides/resolutions (`overrides`, `resolutions`, `constraints.txt`, `replace` in go.mod) rather than ignoring them.
+- **DEP-15** Keep an SBOM / inventory and a remediation SLA (e.g. critical ≤ 7 days) when the project is a product. `ASVS 5.0 V15.1.1, V15.1.2`
+
+
 ## Deserialization and parsers  (`domains/deserialization-parsers.md`)
 - **DESER-01** **Never deserialize untrusted data with a native object format**: Java `ObjectInputStream`, .NET `BinaryFormatter`/`NetDataContractSerializer`/`SoapFormatter`/`LosFormatter`, Python `pickle`/`shelve`/`marshal`/`jsonpickle`, PHP `unserialize`, Ruby `Marshal.load`, Node `node-serialize`/`serialize-javascript` eval.
 - **DESER-02** Use **data-only formats** (JSON, Protobuf, CBOR, MessagePack without extension types) bound to **explicit DTO types**, never polymorphic "any type" binding.
@@ -405,6 +423,22 @@ Map: CWE-78, CWE-94, CWE-829, CWE-250, CWE-522 · ASVS 5.0 V13.2.2, V13.3.1, V15
 - **DESER-13** Do not store serialized objects in client-controlled places (cookies, hidden fields, ViewState without MAC). Use server-side state or signed JSON.
 - **DESER-14** Run deserialization of semi-trusted data in a low-privilege, sandboxed process, and alert on deserialization exceptions.
 - **DESER-15** Treat model files (`.pkl`, `.pt`, `.joblib`) as code. Load only trusted, signed models, or use `safetensors`.
+
+
+## Desktop apps (Electron, Tauri, native) & browser extensions  (`domains/desktop-and-extensions.md`)
+- **DESK-01** Electron: keep the defaults `contextIsolation: true`, `sandbox: true`, `nodeIntegration: false`, `webSecurity: true`. Never enable `nodeIntegrationInWorker`/`allowRunningInsecureContent`.
+- **DESK-02** Electron: expose a **minimal, typed API** via `contextBridge` in the preload. Never expose `ipcRenderer`, `require` or generic "invoke anything" channels. Validate every IPC message **and its sender** (`event.senderFrame.url`) in main.
+- **DESK-03** Load only local/bundled content or allow-listed HTTPS origins. Block navigation (`will-navigate`) and new windows (`setWindowOpenHandler` → deny), and set a strict CSP.
+- **DESK-04** `shell.openExternal` only with allow-listed `https:` URLs. Never pass user input to `openExternal`, `exec` or file-protocol handlers. `CWE-78`
+- **DESK-05** Tauri: least-privilege **capabilities/permissions** per window, scoped `fs`/`shell`/`http` allow-lists, strict CSP, and the isolation pattern for untrusted frontends. Validate all `#[tauri::command]` inputs.
+- **DESK-06** Auto-update over HTTPS with **signature verification** (Electron signed builds + `electron-updater` signature checks, Tauri updater public key, Sparkle EdDSA). Code-sign and notarize releases.
+- **DESK-07** Turn off Electron fuses you don't need (`RunAsNode`, `EnableNodeCliInspectArguments`, `EnableNodeOptionsEnvironmentVariable`) and enable `EnableEmbeddedAsarIntegrityValidation` + `OnlyLoadAppFromAsar`.
+- **DESK-08** Secrets go in the OS store (Keychain, Windows Credential Manager/DPAPI, libsecret via `safeStorage`), never in plain config files or `localStorage`.
+- **DESK-09** Custom protocol/deep-link handlers (`myapp://`) treat every parameter as untrusted input: validate and never map it to file paths or commands.
+- **DESK-10** Avoid DLL/dylib search-order hijacking: load libraries by absolute path, and don't install writable files into program directories. `CWE-427`
+- **DESK-11** Browser extensions (MV3): request the **minimum** `permissions`/`host_permissions` (prefer `activeTab`, optional permissions); no remote code; no `eval`; keep the default extension CSP.
+- **DESK-12** Extensions: verify `sender.id`/`sender.origin` on every `runtime.onMessage`/`onMessageExternal`; content scripts treat page DOM as hostile and insert text, never HTML; don't expose `web_accessible_resources` broadly.
+- **DESK-13** Extensions: store tokens in `chrome.storage.session` (or local with care), never in page-accessible storage. Don't inject privileged data into pages.
 
 
 ## File handling, uploads and paths  (`domains/file-handling.md`)
@@ -459,6 +493,22 @@ Map: CWE-250, CWE-269, CWE-732, CWE-284, CWE-311, CWE-319, CWE-798 · ASVS 5.0 V
 - **INJ-13** Run interpreters with least privilege: a DB user without DDL or superuser rights, read-only where possible.
 - **INJ-14** Bound everything: maximum body size, string lengths, array counts, nesting depth, numeric ranges.
 - **INJ-15** Use the framework's validator (Pydantic, Zod, Bean Validation, FluentValidation, JSON Schema) and fail closed on unknown fields.
+
+
+## Legacy code: don't propagate it, modernise it safely  (`domains/legacy-code.md`)
+- **LEG-01** **Existing code is not a style guide for security.** Never copy an insecure or deprecated pattern into new code just because the codebase already uses it. New code follows the current rules even if neighbouring code doesn't. `CWE-477`
+- **LEG-02** Before you change behaviour, **pin it with tests** (characterisation tests for the code you touch). No refactor without a test that would catch a regression.
+- **LEG-03** Fix what you touch, within scope. When you edit a function that has an obvious security bug (string-built SQL, missing authz, `eval`, disabled TLS), fix it and add a test. For larger issues outside the task, leave a `SECURITY TODO:` and mention it once. Don't silently rewrite unrelated code.
+- **LEG-04** When **extending** legacy code, put new logic behind a clean, secure interface (adapter/strangler-fig). Don't grow the legacy surface.
+- **LEG-05** Replace deprecated/obsolete APIs you touch with their modern equivalents (table below). Never introduce a deprecated API in new code. `CWE-477`
+- **LEG-06** Check runtimes and frameworks for EOL (`dep_check.py --eol <product> <version>`). Don't write new code that targets an EOL version. Flag EOL as a `SECURITY TODO` with an upgrade path. `CWE-1329`
+- **LEG-07** Every dependency you add or bump goes through [dependency-freshness.md](dependency-freshness.md) (latest stable, no known/exploited vulns, not deprecated). Don't "match" an old vulnerable version already in the repo.
+- **LEG-08** Upgrade in small, reversible steps: one major version at a time, read the official migration guide and changelog (security notes first), and run the tests after each step.
+- **LEG-09** Make implicit legacy assumptions explicit: input validation, encoding, authz and error handling the old code "got for free" from a removed layer must be re-added.
+- **LEG-10** Remove dead code, debug endpoints, backdoor flags, sample credentials and commented-out secrets you encounter in touched files (rotate the secrets).
+- **LEG-11** Bug-free bar for changed code: handle errors explicitly (no swallowed exceptions), check nulls/bounds, use types (TypeScript strict, mypy, Kotlin null-safety), avoid shared mutable state, and leave the linter/type-checker clean.
+- **LEG-12** Don't trust old comments or docs about security ("input is sanitised upstream"). Verify in code.
+- **LEG-13** Snippets from old tutorials, Q&A sites or your own memory may predate current guidance. Re-check them against the language guide in `languages/` before use.
 
 
 ## Logging, errors and exception handling  (`domains/logging-errors.md`)
@@ -548,6 +598,21 @@ Map: CWE-359, CWE-532, CWE-200, CWE-312, CWE-598 · ASVS 5.0 V14.1.1, V14.1.2, V
 - **SECRET-12** On exposure: revoke/rotate first, then investigate usage, then clean history.
 
 Map: CWE-798, CWE-522, CWE-532, CWE-214 · ASVS 5.0 V13.1.4, V13.3.1, V13.3.2, V13.3.3, V13.3.4, V14.2.1 · OWASP A07:2025, A04:2025
+
+
+## Security testing & robustness: prove it, don't assume it  (`domains/security-testing-robustness.md`)
+- **TEST-01** Every security control you add or touch gets a **negative test**: the attack input is rejected (wrong user gets 403/404, `' OR 1=1--` is treated as data, `../../etc/passwd` is refused, an oversized body gets 413).
+- **TEST-02** Authorization tests per endpoint: anonymous, wrong user, wrong tenant, lower role → all denied. Test object IDs belonging to someone else (IDOR). `CWE-639 · OWASP A01:2025`
+- **TEST-03** Every bug fix comes with a regression test that fails before the fix. For security bugs, test the whole **variant class** (all sinks of the same kind), not just the one line.
+- **TEST-04** Test boundaries: empty, null, max length + 1, negative, zero, huge numbers, Unicode/emoji, mixed encodings, duplicate keys, extra fields (mass assignment).
+- **TEST-05** Parsers, decoders and protocol handlers get **fuzz/property tests** (Hypothesis, fast-check, Go native fuzzing, cargo-fuzz/libFuzzer, Jazzer). Run them with sanitizers (ASan/UBSan) for C/C++/unsafe Rust.
+- **TEST-06** Concurrency-sensitive logic (balances, coupons, inventory, rate limits) gets a parallel-request test proving that only one succeeds. `CWE-362`
+- **TEST-07** Error paths are tested: failures fail closed, return generic messages, and leak no stack traces, secrets or PII.
+- **TEST-08** Never weaken a test to make it pass (deleting assertions, skipping, broad `except`). Fix the code.
+- **TEST-09** Test data uses obviously fake secrets (`test-not-a-secret`) and synthetic PII. No real credentials or production data in fixtures.
+- **TEST-10** Robust code: handle every error return/exception explicitly; close resources (`with`/`defer`/`using`/RAII); set timeouts on all I/O; no unbounded loops, recursion or allocations from input.
+- **TEST-11** Use the strictest type/lint settings the project allows (TypeScript `strict`, mypy/pyright strict, `-Wall -Werror`, Kotlin/Swift null safety, `#![deny(unsafe_op_in_unsafe_fn)]`), and leave them clean.
+- **TEST-12** Keep tests deterministic and fast so they run on every change: no network calls to real services, and use the injected clock and randomness.
 
 
 ## Sessions, tokens and CSRF  (`domains/sessions-tokens.md`)

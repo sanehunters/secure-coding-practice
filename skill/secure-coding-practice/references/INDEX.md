@@ -41,6 +41,12 @@ Paths are relative to the repo root (local cache: `~/.cache/secure-coding-practi
 | Docker, Kubernetes, Terraform, cloud IAM | `domains/iac-containers-cloud.md` |
 | LLM features, RAG, agents, MCP servers | `domains/ai-llm-apps.md` |
 | personal data, GDPR, retention | `domains/privacy-data-protection.md` |
+| old/legacy code, EOL runtimes, deprecated APIs, migrations | `domains/legacy-code.md` |
+| choosing/adding/upgrading any package, SDK, image | `domains/dependency-freshness.md` (+ `scripts/dep_check.py` in the skill) |
+| writing tests, fixing bugs, robustness | `domains/security-testing-robustness.md` |
+| Electron, Tauri, desktop apps, browser extensions | `domains/desktop-and-extensions.md` |
+| scaffolding a new project/repo | `checklists/new-project-baseline.md` |
+| rolling out to an organization | `docs/org-rollout.md` |
 | how scanners/AI reviewers find bugs (self-review) | `detection/README.md`, `detection/taint-model.md` |
 | standards mapping (OWASP, CWE, NIST, CERT, PCI…) | `standards/README.md` |
 | deep upstream detail | `vendor/` (OWASP Cheat Sheets, ASVS 5.0, MASVS/MASTG, Top 10s, SCP, Go-SCP) |

@@ -439,6 +439,9 @@ Deep dive: [supply-chain](../domains/supply-chain.md)
 | ☐ | SCP-SUP-10 | † No unmaintained or end-of-life components | CWE-1104 · ASVS V15.2.1 · A03:2025 |
 | ☐ | SCP-SUP-11 | † Protect the source repo: branch protection, required review, no force-push to protected branches | SSDF PS.1.1 |
 | ☐ | SCP-SUP-12 | † Archive each release with its SBOM and provenance | SSDF PS.3.1 · SSDF PS.3.2 |
+| ☐ | SCP-SUP-13 | Don't propagate obsolete/insecure patterns from legacy code; replace deprecated APIs in touched code | CWE-477 · A03:2025 |
+| ☐ | SCP-SUP-14 | New/upgraded components are latest stable, maintained, not deprecated/abandoned, and verified to exist in the expected registry | CWE-1104 · CWE-1357 · ASVS V15.2.4 · A03:2025 |
+| ☐ | SCP-SUP-15 | No component with known vulnerabilities, CISA-KEV entries or malicious-package reports; runtimes/frameworks within vendor support | CWE-1395 · CWE-1329 · ASVS V15.2.1 · A03:2025 |
 
 ## 17. CI/CD & Build (CICD)
 Deep dive: [ci-cd](../domains/ci-cd.md)

@@ -46,3 +46,6 @@ subagents, orchestrators) while they write code. Optimise for *fast, correct app
 | Supply chain/deps | SUPPLY | CI/CD | CICD |
 | IaC/containers/cloud | IAC | AI/LLM apps & agents | AI |
 | Privacy | PRIV | Detection techniques | DET |
+| Legacy code | LEG | Dependency freshness | DEP |
+| Security testing/robustness | TEST | Desktop & extensions | DESK |
+| New-project baseline | BASE | | |
