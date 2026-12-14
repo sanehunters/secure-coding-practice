@@ -1,0 +1,5 @@
+# Every change is loaded into AI agents' context, so all paths require maintainer review.
+*                    @jatinsingh1603
+/skill/              @jatinsingh1603
+/plugin/             @jatinsingh1603
+/.github/            @jatinsingh1603

@@ -1,0 +1,9 @@
+{
+  "name": "sanehunters",
+  "description": "Security skills and plugins by sanehunters",
+  "owner": { "name": "sanehunters" },
+  "plugins": [
+    { "name": "secure-coding-practice", "source": "./plugin",
+      "description": "Always-on secure-by-default coding guardrails (OWASP, CWE Top 25, NIST SSDF, SEI CERT) with an on-demand knowledge base." }
+  ]
+}

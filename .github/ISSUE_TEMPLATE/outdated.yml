@@ -1,0 +1,10 @@
+name: Outdated or incorrect guidance
+description: A rule is wrong, deprecated, or a newer standard supersedes it
+labels: [outdated]
+body:
+  - type: input
+    attributes: { label: Rule ID / file, description: "e.g. PY-07 in languages/python.md" }
+    validations: { required: true }
+  - type: textarea
+    attributes: { label: What's wrong and what's current, description: "Include a source (OWASP, NIST, vendor docs, CVE)" }
+    validations: { required: true }

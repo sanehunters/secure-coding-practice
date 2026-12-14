@@ -1,0 +1,5 @@
+blank_issues_enabled: true
+contact_links:
+  - name: Report a security problem in this repo (privately)
+    url: https://github.com/sanehunters/secure-coding-practice/security/advisories/new
+    about: Malicious content or a supply-chain risk in the skill. Please don't open a public issue.

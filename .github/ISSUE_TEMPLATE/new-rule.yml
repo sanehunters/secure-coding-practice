@@ -1,0 +1,15 @@
+name: New rule / practice
+description: Propose a new secure coding rule or checklist item
+labels: [enhancement, new-rule]
+body:
+  - type: input
+    attributes: { label: Area, description: "Language, domain or checklist category (e.g. python, domains/ssrf, SCP-IV)" }
+    validations: { required: true }
+  - type: textarea
+    attributes: { label: "Don't (insecure pattern)" }
+    validations: { required: true }
+  - type: textarea
+    attributes: { label: "Do (secure alternative)" }
+    validations: { required: true }
+  - type: input
+    attributes: { label: Standard mapping, description: "CWE / ASVS 5.0 / OWASP Top 10 / SSDF IDs, with source links" }

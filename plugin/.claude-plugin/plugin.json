@@ -1,0 +1,10 @@
+{
+  "name": "secure-coding-practice",
+  "version": "1.0.0",
+  "description": "Secure-by-default coding for Claude Code: always-on OWASP/CWE/NIST secure coding primer for sessions and subagents, plus an on-demand knowledge base.",
+  "author": { "name": "sanehunters" },
+  "homepage": "https://github.com/sanehunters/secure-coding-practice",
+  "repository": "https://github.com/sanehunters/secure-coding-practice",
+  "license": "CC-BY-SA-4.0",
+  "keywords": ["security", "secure-coding", "owasp", "cwe", "appsec", "devsecops"]
+}

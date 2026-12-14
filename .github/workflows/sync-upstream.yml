@@ -1,0 +1,23 @@
+name: Weekly upstream sync
+on:
+  schedule: [{ cron: "0 3 * * 1" }]   # Mondays 03:00 UTC
+  workflow_dispatch:
+permissions: {}
+jobs:
+  sync:
+    runs-on: ubuntu-latest
+    permissions: { contents: write, pull-requests: write }
+    steps:
+      - uses: actions/checkout@08c6903cd8c0fde910a37f88322edcfb5dd907a8 # v5.0.0
+        with: { persist-credentials: true }
+      - run: scripts/sync-vendor.sh
+      - name: Open PR if upstream changed
+        env: { GH_TOKEN: "${{ github.token }}" }
+        run: |
+          if git diff --quiet -- vendor; then echo "No upstream changes"; exit 0; fi
+          b="sync/upstream-$(date +%Y%m%d)"
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git checkout -b "$b"; git add vendor; git commit -m "chore(vendor): weekly OWASP upstream sync"
+          git push -f origin "$b"
+          gh pr create --title "Weekly OWASP upstream sync $(date +%F)" --body "Automated re-vendoring by scripts/sync-vendor.sh. Review diffs in vendor/ and update affected guidance in languages/ and domains/ if needed." --label upstream-sync || true
