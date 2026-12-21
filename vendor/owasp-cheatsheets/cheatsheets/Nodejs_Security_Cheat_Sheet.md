@@ -166,29 +166,13 @@ exports.sanitizeUser = function(user) {
 };
 ```
 
-#### Use object property descriptors
-
-Object properties include three hidden attributes: `writable` (if false, property value cannot be changed), `enumerable` (if false, property cannot be used in for loops) and `configurable` (if false, property cannot be deleted). When defining an object property through assignment, these three hidden attributes are set to true by default. These properties can be set as follows:
-
-```JavaScript
-const o = {};
-Object.defineProperty(o, "a", {
-    writable: true,
-    enumerable: true,
-    configurable: true,
-    value: "A"
-});
-```
-
-Apart from these, there are some special functions for object attributes. `Object.preventExtensions()` prevents new properties from being added to the object.
-
 #### Use access control lists
 
 Authorization prevents users from acting outside of their intended permissions. In order to do so, users and their roles should be determined with consideration of the principle of least privilege. Each user role should only have access to the resources they must use. For your Node.js applications, you can use the [acl](https://www.npmjs.com/package/acl) module to provide ACL (access control list) implementation. With this module, you can create roles and assign users to these roles.
 
 ### Permissions
 
-Starting with Node.js v20, a Permission Model is available to restrict application privileges. As of Node.js v23.5.0, the model is considered stable and can be enabled using the `--permission` flag (earlier versions require `--experimental-permission`).
+Starting with Node.js v20, a Permission Model is available to restrict application privileges. As of Node.js v23.5.0 and v22.13.0, the model is considered stable and can be enabled using the `--permission` flag (earlier versions require `--experimental-permission`).
 
 #### Usage
 
@@ -204,7 +188,7 @@ Use only `--permission` to restrict all permissions by default:
 node --permission index.js
 ```
 
-Use `--allow‑fs‑read` to specify which files or directories Node.js is allowed to read. This is especially useful to prevent Local File Inclusion (LFI) vulnerabilities:
+Use `--allow-fs-read` to specify which files or directories Node.js is allowed to read. This is especially useful to prevent Local File Inclusion (LFI) vulnerabilities:
 
 ```bash
 node --permission --allow-fs-read=/uploads/ index.js
@@ -240,15 +224,7 @@ For more details refer to the [official documentation](https://nodejs.org/api/pe
 
 #### Handle uncaughtException
 
-Node.js behavior for uncaught exceptions is to print current stack trace and then terminate the thread. However, Node.js allows customization of this behavior. It provides a global object named process that is available to all Node.js applications. It is an EventEmitter object and in case of an uncaught exception, uncaughtException event is emitted and it is brought up to the main event loop. In order to provide a custom behavior for uncaught exceptions, you can bind to this event. However, resuming the application after such an uncaught exception can lead to further problems. Therefore, if you do not want to miss any uncaught exception, you should bind to uncaughtException event and cleanup any allocated resources like file descriptors, handles and similar before shutting down the process. Resuming the application is strongly discouraged as the application will be in an unknown state. It is important to note that when displaying error messages to the user in case of an uncaught exception, detailed information like stack traces should not be revealed to the user. Instead, custom error messages should be shown to the users in order not to cause any information leakage.
-
-```JavaScript
-process.on("uncaughtException", function(err) {
-    // clean up allocated resources
-    // log necessary error details to log files
-    process.exit(); // exit the process to avoid unknown state
-});
-```
+Use the [`uncaughtException` event](https://nodejs.org/api/process.html#event-uncaughtexception) only as a last resort. An uncaught exception leaves the application in an undefined state, so normal execution must not resume. If a handler is installed, perform only synchronous cleanup of allocated resources (such as file descriptors or handles) and synchronous crash reporting, then terminate the process with [`process.exit(1)`](https://nodejs.org/api/process.html#process_process_exit_code). Always pass a non-zero code: an `uncaughtException` handler overrides Node.js's default fatal-exception behavior, and `process.exit()` without a code can exit with status `0`. Setting `process.exitCode = 1` alone is not enough, because an open server or pending timer keeps the event loop running in the undefined state. `process.exit()` does not wait for pending asynchronous I/O, so write crash reports synchronously before calling it. Keep stack traces and internal error details in protected server-side logs rather than exposing them in user-facing responses.
 
 #### Listen to errors when using EventEmitter
 
@@ -342,7 +318,7 @@ When developing code, keeping all security tips in mind can be really difficult.
 More importantly, some third-party rulesets can be used to flag dangerous patterns such as `eval()`, `child_process`:
 
 - [eslint-plugin-security](https://github.com/eslint-community/eslint-plugin-security);
-- [eslint-plugin-node-security](https://github.com/ofri-peretz/eslint/tree/main/packages/eslint-plugin-node-security)
+- [eslint-plugin-node-security](https://eslint.interlace.tools/docs/security/plugin-node-security)
 
 The linting rules should be reviewed periodically and the findings should be audited. Another advantage of these tools is the feature that you can add custom rules for patterns that you may see dangerous.
 

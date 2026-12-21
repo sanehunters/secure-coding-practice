@@ -112,6 +112,7 @@ Please refer to the [LLM Prompt Injection Prevention Cheat Sheet](LLM_Prompt_Inj
 
 - Validate and sanitize data before storing in agent memory.
 - Implement memory isolation between users/sessions.
+- Enforce access control for every memory read and write against an authenticated principal, scoped to that user and session.
 - Set memory expiration and size limits.
 - Audit memory contents for sensitive data before persistence.
 - Use cryptographic integrity checks for long-term memory.
@@ -130,9 +131,12 @@ def save_memory(agent, user_message, assistant_response):
 
 #### Good: Validated and isolated memory
 
+The example below assumes a trusted service layer that owns the memory store. That service must derive the caller's identity from the authenticated session, never from a request parameter. On every call, it must check permission for the requested memory read or write and enforce the target user and session constraints in backing-store operations. The class itself only validates content, checks integrity and isolates instances; it is not an authorization boundary. The ownership check in `get_context` below is defense in depth, not a substitute for that service-layer check. See the [Authorization Cheat Sheet](Authorization_Cheat_Sheet.md).
+
 ```python
 import hashlib
-from datetime import datetime, timedelta
+import re
+from datetime import datetime, timedelta, timezone
 
 class SecureAgentMemory:
     MAX_MEMORY_ITEMS = 100
@@ -160,7 +164,7 @@ class SecureAgentMemory:
         entry = {
             "content": content,
             "type": memory_type,
-            "timestamp": datetime.utcnow().isoformat(),
+            "timestamp": datetime.now(timezone.utc).isoformat(),
             "user_id": self.user_id,
             "checksum": self._compute_checksum(content)
         }
@@ -171,11 +175,11 @@ class SecureAgentMemory:
     def get_context(self) -> list:
         """Retrieve valid, non-expired memories."""
         valid_memories = []
-        cutoff = datetime.utcnow() - timedelta(hours=self.MEMORY_TTL_HOURS)
+        cutoff = datetime.now(timezone.utc) - timedelta(hours=self.MEMORY_TTL_HOURS)
         
         for mem in self.memories:
             mem_time = datetime.fromisoformat(mem["timestamp"])
-            if mem_time > cutoff and self._verify_checksum(mem):
+            if mem["user_id"] == self.user_id and mem_time > cutoff and self._verify_checksum(mem):
                 valid_memories.append(mem["content"])
         
         return valid_memories
@@ -340,8 +344,8 @@ For elapsed-time windows, use [Python's `timedelta.total_seconds()`](https://doc
 ```python
 import structlog
 from dataclasses import dataclass, field
-from typing import List, Dict, Any
-from datetime import datetime
+from typing import Any, Dict, List, Optional
+from datetime import datetime, timezone
 
 logger = structlog.get_logger()
 
@@ -382,7 +386,7 @@ class AgentMonitor:
             agent_id=self.agent_id,
             session_id=session_id,
             user_id=user_id,
-            timestamp=datetime.utcnow(),
+            timestamp=datetime.now(timezone.utc),
             tool_name=tool_name,
             details={
                 "parameters": safe_params,
@@ -402,7 +406,7 @@ class AgentMonitor:
             agent_id=self.agent_id,
             session_id=session_id,
             user_id=user_id,
-            timestamp=datetime.utcnow(),
+            timestamp=datetime.now(timezone.utc),
             details=details
         )
         
@@ -418,7 +422,7 @@ class AgentMonitor:
             "total_cost": 0.0,
         })
         
-        now = datetime.utcnow()
+        now = datetime.now(timezone.utc)
         metrics["tool_calls"].append(now)
         
         # Check tool call rate
@@ -475,8 +479,9 @@ Enforce a bounded validity window and reject repeated message identifiers before
 #### Data Classification and Handling
 
 ```python
+import re
 from enum import Enum
-from typing import Callable
+from typing import Callable, List
 
 class DataClassification(Enum):
     PUBLIC = "public"

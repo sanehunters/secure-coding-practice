@@ -5,12 +5,12 @@ they are overwritten on every sync. Each folder keeps its upstream license.
 
 | Folder | Upstream | Commit | License |
 |---|---|---|---|
-| `vendor/owasp-cheatsheets` | [OWASP/CheatSheetSeries](https://github.com/OWASP/CheatSheetSeries) | `28f30c5c8134` | CC-BY-SA-4.0 |
+| `vendor/owasp-cheatsheets` | [OWASP/CheatSheetSeries](https://github.com/OWASP/CheatSheetSeries) | `9b44ea2c3c0c` | CC-BY-SA-4.0 |
 | `vendor/owasp-scp-quick-reference` | [OWASP/secure-coding-practices-quick-reference-guide](https://github.com/OWASP/secure-coding-practices-quick-reference-guide) | `36860b5b21bd` | CC-BY-SA-4.0 |
 | `vendor/owasp-asvs-5.0` | [OWASP/ASVS](https://github.com/OWASP/ASVS) | `55c2dab2cbfc` | CC-BY-SA-4.0 |
 | `vendor/owasp-top10` | [OWASP/Top10](https://github.com/OWASP/Top10) | `3a31f35346c3` | CC-BY-SA-4.0 |
 | `vendor/owasp-api-top10-2023` | [OWASP/API-Security](https://github.com/OWASP/API-Security) | `33cea37b2ffd` | CC-BY-SA-4.0 |
 | `vendor/owasp-llm-top10-2025` | [OWASP/www-project-top-10-for-large-language-model-applications](https://github.com/OWASP/www-project-top-10-for-large-language-model-applications) | `99f4395589bd` | CC-BY-SA-4.0 |
-| `vendor/owasp-masvs` | [OWASP/masvs](https://github.com/OWASP/masvs) | `be0ff49e2846` | CC-BY-SA-4.0 |
-| `vendor/owasp-mastg` | [OWASP/owasp-mastg](https://github.com/OWASP/owasp-mastg) | `da1333837c23` | CC-BY-SA-4.0 |
+| `vendor/owasp-masvs` | [OWASP/masvs](https://github.com/OWASP/masvs) | `d582eb11914d` | CC-BY-SA-4.0 |
+| `vendor/owasp-mastg` | [OWASP/owasp-mastg](https://github.com/OWASP/owasp-mastg) | `aeb8e8bbb808` | CC-BY-SA-4.0 |
 | `vendor/owasp-go-scp` | [OWASP/Go-SCP](https://github.com/OWASP/Go-SCP) | `e6c92359bb17` | CC-BY-SA-4.0 |

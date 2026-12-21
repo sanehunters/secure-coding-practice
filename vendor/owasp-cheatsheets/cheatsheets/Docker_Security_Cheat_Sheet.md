@@ -72,7 +72,7 @@ As a Kubernetes cluster administrator, you can configure a hardened default usin
 
 ### RULE \#3: Limit capabilities (Grant only specific capabilities, needed by a container)
 
-[Linux kernel capabilities](http://man7.org/linux/man-pages/man7/capabilities.7.html) are a set of privileges that can be used by privileged. Docker, by default, runs with only a subset of capabilities.
+[Linux kernel capabilities](https://man7.org/linux/man-pages/man7/capabilities.7.html) split traditional superuser privileges into separate capabilities that can be enabled or disabled independently. Docker, by default, runs with only a subset of capabilities.
 You can change it and drop some capabilities (using `--cap-drop`) to harden your docker containers, or add some capabilities (using `--cap-add`) if needed.
 Remember not to run containers with the `--privileged` flag - this will add ALL Linux kernel capabilities to the container.
 
@@ -222,7 +222,7 @@ You can also do this for Kubernetes: [Assign Memory Resources to Containers and 
 **Run containers with a read-only filesystem** using `--read-only` flag. For example:
 
 ```bash
-docker run --read-only alpine sh -c 'echo "whatever" > /tmp'
+docker run --rm --read-only alpine sh -c 'echo "whatever" > /tmp/file'
 ```
 
 If an application inside a container has to save something temporarily, combine `--read-only` flag with `--tmpfs` like this:
